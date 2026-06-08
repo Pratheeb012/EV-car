@@ -1,7 +1,15 @@
 import 'package:flutter/material.dart';
-import 'screens/auth/login_screen.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'screens/auth/auth_screen.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  await Supabase.initialize(
+    url: 'https://kldsshdoiivclyecwuat.supabase.co',
+    anonKey: 'sb_publishable_BpvIl53h19C2jShT_RqEiQ_2Wg0CMpc',
+  );
+
   runApp(const MyApp());
 }
 
@@ -20,12 +28,9 @@ class MyApp extends StatelessWidget {
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
-        appBarTheme: const AppBarTheme(
-          centerTitle: true,
-          elevation: 0,
-        ),
+        appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
       ),
-      home: const LoginScreen(),
+      home: const AuthScreen(),
     );
   }
 }
