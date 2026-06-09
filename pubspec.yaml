@@ -37,6 +37,9 @@ dependencies:
   google_fonts: ^6.3.2
   pinput: ^6.0.2
   supabase_flutter: ^2.14.1
+  http: ^1.6.0
+  fl_chart: ^1.2.0
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   flutter_test:

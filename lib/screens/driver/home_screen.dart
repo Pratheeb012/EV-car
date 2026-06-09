@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../auth/auth_screen.dart';
 
 class DriverHomeScreen extends StatefulWidget {
@@ -193,11 +194,127 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
           mainAxisSpacing: 16,
           childAspectRatio: 1.1,
           children: [
-            _buildStatCard('Active Trips', '2', Icons.route_rounded),
-            _buildStatCard('Total Earnings', '\$145', Icons.attach_money_rounded),
-            _buildStatCard('Vehicle Battery', '84%', Icons.battery_charging_full_rounded, color: Colors.green.shade600),
-            _buildStatCard('Messages', '5', Icons.message_rounded),
+            _buildStatCard('Total Revenue', '\$12,450', Icons.account_balance_wallet_rounded, color: Colors.green.shade600),
+            _buildStatCard('Total Expenses', '\$3,200', Icons.money_off_rounded, color: Colors.red.shade500),
+            _buildStatCard('Monthly Revenue', '\$2,100', Icons.calendar_month_rounded, color: const Color(0xFF0056FF)),
+            _buildStatCard('Yearly Revenue', '\$24,000', Icons.trending_up_rounded, color: Colors.orange.shade600),
           ],
+        ),
+        const SizedBox(height: 32),
+        // AI Prediction Section
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0056FF), Color(0xFF00C6FF)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF0056FF).withValues(alpha: 0.3),
+                blurRadius: 15,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 24),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'AI Range Predictor',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const Spacer(),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.2),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Text(
+                      'Live',
+                      style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _buildPredictItem('Battery', '84%', Icons.battery_charging_full_rounded),
+                  _buildPredictItem('Passengers', '3', Icons.people_rounded),
+                  _buildPredictItem('AC', 'ON', Icons.ac_unit_rounded),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      'Predicted Range',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.black87,
+                      ),
+                    ),
+                    const Text(
+                      '124 km',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF0056FF),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPredictItem(String title, String value, IconData icon) {
+    return Column(
+      children: [
+        Icon(icon, color: Colors.white, size: 28),
+        const SizedBox(height: 8),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          title,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+          ),
         ),
       ],
     );
@@ -313,7 +430,10 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
             width: double.infinity,
             height: 50,
             child: ElevatedButton.icon(
-              onPressed: () {
+              onPressed: () async {
+                final prefs = await SharedPreferences.getInstance();
+                await prefs.clear();
+                if (!mounted) return;
                 Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (context) => const AuthScreen()),

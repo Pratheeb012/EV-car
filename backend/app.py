@@ -23,8 +23,8 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 # Email configuration
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
-SENDER_EMAIL = "arjunfree256@gmail.com"  # Replace with your email
-APP_PASSWORD = "mfsllslvmramycoo"
+SENDER_EMAIL = "evcars.contact@gmail.com"  # Replace with your email
+APP_PASSWORD = "oxytyrmbbwdwsrte"
 
 @app.route('/send-otp', methods=['POST'])
 def send_otp():
@@ -108,6 +108,43 @@ def verify_otp():
         print(f"Error verifying OTP: {e}")
         return jsonify({"error": f"Verification failed: {str(e)}"}), 500
 
+@app.route('/get-available-admin', methods=['GET'])
+def get_available_admin():
+    try:
+        # Fetch all admins
+        admins_response = supabase.table("admins").select("admin_id, admin_email").execute()
+        admins = {admin['admin_id']: admin.get('admin_email', '') for admin in admins_response.data if admin.get('admin_id')}
+
+        if not admins:
+            return jsonify({"error": "No admin is free (no admins exist)"}), 400
+
+        # Fetch all drivers and their assigned admin
+        drivers_response = supabase.table("drivers").select("admin_id").execute()
+        
+        # Count drivers per admin
+        admin_driver_counts = {admin_id: 0 for admin_id in admins.keys()}
+        for driver in drivers_response.data:
+            admin_id = driver.get("admin_id")
+            if admin_id in admin_driver_counts:
+                admin_driver_counts[admin_id] += 1
+                
+        # Find admins with less than 10 drivers
+        available_admins = [admin_id for admin_id, count in admin_driver_counts.items() if count < 10]
+        
+        if not available_admins:
+            return jsonify({"error": "No admin is free"}), 400
+            
+        # Pick the one with the least drivers
+        best_admin_id = min(available_admins, key=lambda a: admin_driver_counts[a])
+        best_admin_email = admins[best_admin_id]
+        
+        return jsonify({
+            "admin_id": best_admin_id,
+            "admin_email": best_admin_email
+        }), 200
+    except Exception as e:
+        print(f"Error getting available admin: {e}")
+        return jsonify({"error": f"Failed: {str(e)}"}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
