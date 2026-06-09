@@ -24,7 +24,7 @@ supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 SMTP_SERVER = "smtp.gmail.com"
 SMTP_PORT = 587
 SENDER_EMAIL = "arjunfree256@gmail.com"  # Replace with your email
-APP_PASSWORD = "mfsl lslv mram ycoo"
+APP_PASSWORD = "mfsllslvmramycoo"
 
 @app.route('/send-otp', methods=['POST'])
 def send_otp():
